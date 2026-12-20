@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-tool-router"
+version = "0.1.0"
+description = "MCP-compatible tool-routing middleware that lets an AI agent with 100 tools pick the right one: tool registry and schema indexing, lexical plus live semantic retrieval, dynamic binding of only the relevant tool schemas, ambiguity fallback expansion, caching, a live narrowing UI, and a fair 100-tool 60-request benchmark against binding all tools."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+mcp-tool-router = "mcp_tool_router.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

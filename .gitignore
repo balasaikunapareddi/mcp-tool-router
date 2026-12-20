@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+benchmarks/.selection-cache.json
+benchmarks/results.partial.json
