@@ -160,22 +160,22 @@ one-time index build. Reproduce:
 |---|---|---|---|---|---|---|---|
 | All 100 tools bound | 60/60 | 60/60 | 60/60 | 100 | 8,520 | 14,495 | 1,169 ms total |
 | Static domain (10) | 52/60 | 52/60 | 52/60 | 10 | 855 | 1,730 | 984 ms total |
-| Semantic top-5 | not measured* | — | **60/60** | 5 | 444 | — | 11 ms routing |
-| Hybrid + fallback | not measured* | — | **60/60** | 6.75 | 603 | — | 11 ms routing |
+| Semantic top-5 | 60/60 | 60/60 | **60/60** | 5 | 444 | 1,040 | 1,250 ms total |
+| Hybrid + fallback | 60/60 | 60/60 | **60/60** | 6.75 | 603 | 1,302 | 2,052 ms total |
 
 What the numbers say:
 
 - **Binding all 100 tools is accurate here — and ruinously expensive.**
   The live model picked correctly 60/60, but paid a mean 14,495 prompt
-  tokens per request (8,520 estimated schema tokens) and the slowest
-  mean latency. That bill is paid on *every* request, forever, and it
+  tokens per request (8,520 estimated schema tokens). That bill is paid on *every* request, forever, and it
   grows with every tool you add.
 - **Static domain toolsets lose the tool before the model starts.**
   The domain classifier sent 8 of 60 requests to the wrong domain, so
   the gold tool was not even bound; selection capped at 52/60 no matter
   how good the model is.
 - **Retrieval keeps the gold tool and drops ~93% of the schema bill.**
-  Semantic top-5 and hybrid both recalled the gold tool 60/60.
+  Semantic top-5 and hybrid both recalled the gold tool 60/60 and
+  the live model then selected it correctly 60/60 in both arms.
   Hybrid bound a mean 6.75 tools (603 schema tokens, 14x less than
   all-tools) and its ambiguity fallback expanded the set on 21 of 60
   requests — the close calls where guessing would be the risk.
@@ -183,22 +183,12 @@ What the numbers say:
   confusable requests shown in `examples/demo.py live` (refund vs void,
   SLA check, draft vs send) from the hybrid bound set.
 
-\* Live selection for the semantic and hybrid arms is reported as
-*not measured*, not estimated: after 154 live selections the Gemini
-free-tier daily quota for `gemini-3.5-flash-lite` (500 generate-content
-requests/day) was exhausted. Retrieval metrics above are complete for
-all 60 requests and all four arms; the all-tools and static live arms
-are complete at 60/60 each. Re-running
-`GEMINI_API_KEY=... python3 examples/demo.py benchmark` after the quota
-resets resumes from the local selection cache and fills in the two
-missing arms — no number in this table is interpolated.
-
 Read this honestly: this is a 100-tool demo catalog with one labelled
 request set, not a production benchmark. The static-domain arm uses a
 TF-IDF domain classifier — a human picking the domain would do better,
 at the cost of making the user do the routing. The all-tools arm is
 given the identical prompt and model; its failure here is the token
-bill and latency, not accuracy on this request set — a weaker model
+bill, not accuracy on this request set — a weaker model
 or a larger, messier catalog is where the accuracy cost shows up. Your catalog will differ — the harness is
 in the repo so you can measure it on your own tools and requests.
 
